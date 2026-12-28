@@ -64,7 +64,7 @@ function signal(d,i){
 }
 
 async function send(text){
- const r=await fetch(`https://api.telegram.org/bot${process.env.TG_TOKEN}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:process.env.TG_CHAT,text})});
+ const r=await fetch(`https://api.telegram.org/bot${process.env.TG_TOKEN.match(/\d+:[\w-]{30,}/)}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:process.env.TG_CHAT,text})});
  if(!r.ok) throw Error('Telegram error '+r.status+': check TG_TOKEN and TG_CHAT');
 }
 async function main(){
