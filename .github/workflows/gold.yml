@@ -1,0 +1,16 @@
+name: gold-bot
+on:
+  schedule:
+    - cron: '1,16,31,46 * * * 1-5'
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node bot.js
+        env:
+          TD_KEY: ${{ secrets.TD_KEY }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' }}
