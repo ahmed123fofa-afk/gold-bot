@@ -1,3 +1,4 @@
+process.env.TG_TOKEN=((process.env.TG_TOKEN||'').replace(/Ø/g,'0').replace(/\s/g,'').match(/\d{8,12}:[\w-]{35}/)||[''])[0];console.log('Token found:',process.env.TG_TOKEN?'YES':'NO');
 // Gold signal bot: same rules as the app (15 min, 4 confirmations, reward 2, killzones, $10 risk)
 const set={kz:{checked:true},need:{value:4},rr:{value:2}};
 const $=id=>set[id];
