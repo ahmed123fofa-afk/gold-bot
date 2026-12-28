@@ -1,7 +1,5 @@
 name: gold-bot
 on:
-  schedule:
-    - cron: '1,16,31,46 * * * 1-5'
   workflow_dispatch:
 jobs:
   check:
