@@ -81,3 +81,24 @@ async function main(){
  console.log(s?'Signal sent':'No signal');
 }
 main().catch(e=>{console.error(e.message);process.exit(1)});
+// TP and SL messages
+async function results(){
+ const j=await (await fetch(`https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=15min&outputsize=5000&timezone=UTC&apikey=${process.env.TD_KEY}`)).json();
+ if(!j.values) throw Error(j.message||'No data');
+ const open=t=>{const z=new Date(t),w=z.getUTCDay(),h=z.getUTCHours();return !(w===6||(w===0&&h<23)||(w===5&&h>=22))};
+ const d=j.values.reverse().map(v=>({t:Date.parse(v.datetime.replace(' ','T')+'Z'),o:+v.open,h:+v.high,l:+v.low,c:+v.close})).filter(x=>x.t+9e5<=Date.now()&&open(x.t));
+ prep(d);
+ const i=d.length-1;
+ if((Date.now()-d[i].t-9e5)/60000>20) return;
+ for(let k=Math.max(200,i-1000);k<i;k++){
+  const s=signal(d,k); if(!s) continue;
+  for(let n=k+1;n<=i;n++){
+   const lost=s.q>0?d[n].l<=s.sl:d[n].h>=s.sl, won=s.q>0?d[n].h>=s.tp:d[n].l<=s.tp;
+   if(lost||won){
+    if(n===i) await send(`${lost?'❌ SL hit':'✅ TP hit'}\nGOLD ${s.q>0?'BUY':'SELL'} from ${s.entry.toFixed(2)} (${new Date(d[k].t+9e5).toISOString().slice(0,16).replace('T',' ')} UTC)\n${lost?'Stop loss '+s.sl.toFixed(2):'Take profit '+s.tp.toFixed(2)}`);
+    break;
+   }
+  }
+ }
+}
+results().catch(e=>{console.error(e.message);process.exitCode=1});
